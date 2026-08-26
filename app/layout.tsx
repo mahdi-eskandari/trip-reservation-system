@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Poppins, Vazirmatn } from "next/font/google";
 import "./globals.css";
 import Header from "../components/Header"
+import connectDB from "../lib/mongodb"
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -22,11 +23,14 @@ export const metadata: Metadata = {
   description: "Bus reservation system",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+
+  await connectDB()
+
   return (
     <html
       lang="fa"
