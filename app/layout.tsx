@@ -1,8 +1,12 @@
+
 import type { Metadata } from "next";
 import { Poppins, Vazirmatn } from "next/font/google";
 import "./globals.css";
 import Header from "../components/Header"
+import Hero from "../components/Hero"
 import connectDB from "../lib/mongodb"
+
+
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -28,6 +32,7 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  
 
   await connectDB()
 
@@ -37,10 +42,20 @@ export default async function RootLayout({
       dir="ltr"
       className={`${poppins.variable} ${vazirmatn.variable}`}
     >
+      <head>
+         <link
+          rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+          referrerPolicy="no-referrer"
+        />
+      </head>
 
       <body>
-        
+       <div>
         <Header />
+        
+        <Hero />
+        </div> 
         {children}
         
         </body>

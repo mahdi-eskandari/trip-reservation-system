@@ -13,11 +13,15 @@ export type CreateTripInput = {
   busType: "VIP" | "Normal";
   capacity: number;
   isPopular: boolean;
+   hasWifi?: boolean;
+  hasAirConditioning?: boolean;
+  hasPowerOutlet?: boolean;
+  company: "Royal Safar" | "Hamsafar" | "Iran Peyma" | "Seir o Safar"
 };
 
 // ۲. آبجکت Helper Texts
 const helperTexts = {
-  origin: {
+   origin: {
     required: "Origin city is required",
     minLength: "Origin must be at least 2 characters",
     maxLength: "Origin cannot exceed 30 characters",
@@ -44,8 +48,8 @@ const helperTexts = {
   },
   price: {
     required: "Ticket price is required",
-    min: "Price must be at least 100$",
-    default: "Enter price in daler (e.g., 230)",
+    min: "Price must be at least $20",
+    default: "Enter price in USD (e.g., 230)",
   },
   busType: {
     required: "Bus type is required",
@@ -60,6 +64,19 @@ const helperTexts = {
   isPopular: {
     default: "Show this trip in the 'Popular Trips' section on the home page.",
   },
+  hasWifi: {
+    default: "Enable if onboard high-speed wireless internet is available.",
+  },
+  hasAirConditioning: {
+    default: "Enable if the bus is equipped with AC and climate control.",
+  },
+  hasPowerOutlet: {
+    default: "Enable if personal charging outlets or USB ports are available.",
+  },
+  company: {
+  default: "Select the operating bus company for this route",
+  error: "Please select a bus company",
+},
 };
 
 export default function CreateTripForm() {
@@ -104,7 +121,7 @@ export default function CreateTripForm() {
       if (!res.ok) throw new Error(result.message || "Failed to create trip");
 
       setStatusMessage({ type: "success", text: "Trip created successfully!" });
-      // reset();
+      reset();
     } catch (err: any) {
       setStatusMessage({ type: "error", text: err.message });
     } finally {
@@ -130,7 +147,12 @@ export default function CreateTripForm() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
+      <form  onSubmit={handleSubmit(
+    onSubmit,
+    (errors) => {
+      console.log("Validation errors:", errors);
+    }
+  )} className="space-y-5" noValidate>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           
           {/* Origin */}
@@ -246,7 +268,7 @@ export default function CreateTripForm() {
               {...register("price", {
                 required: true,
                 valueAsNumber: true,
-                min: 100,
+                min: 20,
               })}
             />
             <p className={`text-xs mt-1.5 font-normal ${errors.price ? "text-rose-500 font-medium" : "text-slate-500 dark:text-slate-400"}`}>
@@ -270,6 +292,41 @@ export default function CreateTripForm() {
               {getHelperText("busType")}
             </p>
           </div>
+
+
+
+
+          {/* Bus Company */}
+<div>
+  <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+    Bus Company
+  </label>
+  <select
+    className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-slate-900 dark:text-slate-100 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition"
+    {...register("company", { required: true })}
+    defaultValue="Royal Safar"
+  >
+    <option value="Royal Safar" className="dark:bg-slate-900">
+      Royal Safar
+    </option>
+    <option value="Hamsafar" className="dark:bg-slate-900">
+      Hamsafar
+    </option>
+    <option value="Iran Peyma" className="dark:bg-slate-900">
+      Iran Peyma
+    </option>
+    <option value="Seir o Safar" className="dark:bg-slate-900">
+      Seir o Safar
+    </option>
+  </select>
+  <p className="text-xs mt-1.5 text-slate-500 dark:text-slate-400">
+    {getHelperText("company")}
+  </p>
+</div>
+
+
+
+
 
           {/* Capacity */}
           <div className="md:col-span-2">
@@ -311,10 +368,66 @@ export default function CreateTripForm() {
   </label>
   
   {/* Helper / Hint Text */}
-  <p className="text-xs text-slate-400 pl-6">
+  <p className="text-xs text-slate-500 pl-6">
     Show this trip in the "Popular Trips" section on the home page.
   </p>
 </div>
+
+{/* Free Wi-Fi */}
+<div className="flex flex-col gap-1">
+  <label htmlFor="hasWifi" className="flex items-center gap-2 cursor-pointer select-none">
+    <input
+      id="hasWifi"
+      type="checkbox"
+      {...register("hasWifi")}
+      className="h-4 w-4 rounded border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-indigo-600 focus:ring-indigo-500"
+    />
+    <span className="text-sm font-medium text-slate-800 dark:text-slate-200">
+      Free Wi-Fi
+    </span>
+  </label>
+  <p className="text-xs text-slate-500 dark:text-slate-400 pl-6">
+    {getHelperText("hasWifi")}
+  </p>
+</div>
+
+{/* Air Conditioning */}
+<div className="flex flex-col gap-1">
+  <label htmlFor="hasAirConditioning" className="flex items-center gap-2 cursor-pointer select-none">
+    <input
+      id="hasAirConditioning"
+      type="checkbox"
+      {...register("hasAirConditioning")}
+      className="h-4 w-4 rounded border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-indigo-600 focus:ring-indigo-500"
+    />
+    <span className="text-sm font-medium text-slate-800 dark:text-slate-200">
+      Air Conditioning (AC)
+    </span>
+  </label>
+  <p className="text-xs text-slate-500 dark:text-slate-400 pl-6">
+    {getHelperText("hasAirConditioning")}
+  </p>
+</div>
+
+{/* Power Outlet */}
+<div className="flex flex-col gap-1">
+  <label htmlFor="hasPowerOutlet" className="flex items-center gap-2 cursor-pointer select-none">
+    <input
+      id="hasPowerOutlet"
+      type="checkbox"
+      {...register("hasPowerOutlet")}
+      className="h-4 w-4 rounded border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-indigo-600 focus:ring-indigo-500"
+    />
+    <span className="text-sm font-medium text-slate-800 dark:text-slate-200">
+      Power Outlet & USB
+    </span>
+  </label>
+  <p className="text-xs text-slate-500 dark:text-slate-400 pl-6">
+    {getHelperText("hasPowerOutlet")}
+  </p>
+</div>
+
+
 
 
         </div>

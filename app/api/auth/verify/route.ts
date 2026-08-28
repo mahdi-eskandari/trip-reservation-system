@@ -1,70 +1,60 @@
 import { NextResponse } from "next/server";
-import dbConnect from "@/lib/dbConnect";
-import User from "@/models/User";
+import dbConnect from "../../../../lib/mongodb";
+import User from "../../../model/User";
+import VerificationCode from "../../../model/VerificationCode";
+import crypto from "crypto"
+import { sendVerificationEmail } from "../../../../lib/mail";
 
 export async function POST(req: Request) {
   try {
     await dbConnect();
 
     const body = await req.json();
-    const { email, code } = body;
+    const { email } = body;
 
-    if (!email || !code) {
+    if (!email ) {
       return NextResponse.json(
-        { message: "Email and code are required." },
+        { message: "Email are required." },
         { status: 400 }
       );
     }
 
-    const user = await User.findOne({ email }).select(
-      "+verificationCode +verificationCodeExpires"
-    );
+    const user = await User.findOne({ email })
 
-    if (!user) {
+    if (user) {
       return NextResponse.json(
-        { message: "User not found." },
-        { status: 404 }
+        { message: "An account with this email already exists." },
+        { status: 409 }
       );
     }
 
-    if (user.isVerified) {
-      return NextResponse.json(
-        { message: "Account is already verified." },
-        { status: 400 }
-      );
-    }
+    
+    await VerificationCode.deleteMany({ email });
+    
+    //ساخت کد 6 رقمی
+    const verificationCode = crypto.randomInt(100000, 1000000).toString();
 
-    if (!user.verificationCode || !user.verificationCodeExpires) {
-      return NextResponse.json(
-        { message: "Verification code not found. Please request a new code." },
-        { status: 400 }
-      );
-    }
+    await VerificationCode.create({
+     email: email,
+     code: verificationCode,
+     expiresAt: new Date(Date.now() + 10 * 60 * 1000) // ۱۰ دقیقه بعد
+   })
 
-    if (Date.now() > new Date(user.verificationCodeExpires).getTime()) {
-      return NextResponse.json(
-        { message: "Verification code has expired. Please request a new code." },
-        { status: 400 }
-      );
-    }
 
-    if (String(user.verificationCode) !== String(code)) {
-      return NextResponse.json(
-        { message: "Invalid verification code." },
-        { status: 400 }
-      );
-    }
+   
+    console.log("verificationCode:", verificationCode)
+sendVerificationEmail(email, verificationCode).catch((err) => {
+  console.error("Background email sending failed:", err);
+});
 
-    user.isVerified = true;
-    user.verificationCode = undefined;
-    user.verificationCodeExpires = undefined;
-    await user.save();
+    
+
+
+
 
     return NextResponse.json(
-      {
-        message: "Email verified successfully. Please login.",
-      },
-      { status: 200 }
+     { message: "Verification code sent successfully." },
+     { status: 200 }
     );
   } catch (error) {
     console.error("Verify error:", error);

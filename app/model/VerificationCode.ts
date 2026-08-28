@@ -3,7 +3,6 @@ import mongoose, { Schema, model, models, Model } from 'mongoose';
 export interface IVerificationCode {
   email: string;
   code: string;
-  purpose: "register";
   expiresAt: Date;
   createdAt: Date;
   updatedAt: Date;
@@ -26,6 +25,7 @@ const verificationCodeSchema = new Schema<IVerificationCode>(
     expiresAt: {
       type: Date,
       required: true,
+       expires: 0
     },
   },
   {

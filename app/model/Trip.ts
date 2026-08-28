@@ -14,6 +14,12 @@ export interface ITrip {
   createdAt?: Date;
   updatedAt?: Date;
     isPopular: boolean;
+    hasWifi:boolean;
+    hasAirConditioning: boolean;
+    hasPowerOutlet: boolean;
+    company: "Royal Safar" | "Hamsafar" | "Iran Peyma" | "Seir o Safar"
+
+
 
 }
 
@@ -66,7 +72,26 @@ const tripSchema = new Schema<ITrip>(
     isPopular: {
      type: Boolean,
      default: false,
+     },
+     hasWifi: {
+type: Boolean,
+     default: false,
+    },
+    hasAirConditioning: {
+ type: Boolean,
+     default: false,
+    },
+    hasPowerOutlet: {
+type: Boolean,
+     default: false,
+    },
+    company: {
+  type: String,
+  required: true,
+  enum: ["Royal Safar", "Hamsafar", "Iran Peyma", "Seir o Safar"],
+  default: "Royal Safar",
 }
+
 
   },
   {

@@ -1,29 +1,68 @@
-"use client"
-import React from 'react'
-import Image from "next/image";
-import { Bus, Search, User } from "lucide-react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import Header from "../components/Header"
-import AdminForm from "../components/AdminForm"
- 
+// app/page.tsx
+"use client";
 
-export default function page() {
+import React, { useEffect, useState } from "react";
+import  {TripCard}  from "../components/TripCard";
 
+        
+        export default function HomePage() {
+          const [trips, setTrips] = useState([])
+          
+          useEffect(() => {
+            const getTrips = async () => {
+              try {
+                const response = await fetch("/api/trips");
+          
+                if (!response.ok) {
+                  throw new Error("Failed to fetch trips");
+                }
+          
+                const data = await response.json();
+                setTrips(data.trips)
+          
+              } catch (error) {
+                console.error("Error fetching trips:", error);
+              }
+            };
+          
+            getTrips();
+          }, []);
+
+
+           useEffect(() => {
+    console.log("trips:", trips);
+  }, [trips]);
+
+
+
+
+          
 
   return (
-<div>
-  
-  <section className='h-full w-[95%] bg-blue-100 mt-[100px] flex flex-col justify-center mx-auto gap-5'>
-<div className='h-[200px] w-full bg-red-300'></div>
+    <main className="min-h-screen bg-slate-50">
 
 
-<div className='h-[200px] w-full bg-red-300'></div>
 
 
-<div className='h-[200px] w-full bg-red-300'></div>
-  </section>
 
-</div>
-  )
+
+
+
+
+      
+
+      {/* Trip List */}
+      <section className="mx-auto max-w-6xl px-6 py-12">
+        <div className="mb-6 flex items-center justify-between ">
+          <h2 className="text-2xl font-bold text-slate-900">Available Trips</h2>
+        </div>
+
+        <div className="space-y-4">
+          {trips.slice(0,3).map((trip, index) => (
+            <TripCard key={index} trip={trip} />
+          ))}
+        </div>
+      </section>
+    </main>
+  );
 }

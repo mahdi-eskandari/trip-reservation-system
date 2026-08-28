@@ -1,6 +1,6 @@
 import mongoDB from "../../../lib/mongodb"
-import { User } from "@/app/model/User"
-import { Trip } from "@/app/model/Trip"
+import  User  from "../../model/User"
+import  {Trip}  from "../../model/Trip"
 import { NextResponse } from "next/server"
 import next from "next"
 import { availableMemory } from "process"
@@ -10,7 +10,7 @@ export async function POST(req: Request) {
     try {
         await mongoDB()
 
-        const {busType, capacity, departureTime, destination, duration, origin, price, isPopular} = await req.json()
+        const {busType, capacity, departureTime, destination, duration, origin, price, isPopular, hasWifi, hasAirConditioning, hasPowerOutlet, company} = await req.json()
 
 
           if (
@@ -21,7 +21,7 @@ export async function POST(req: Request) {
       !duration ||
       !origin ||
       !price ||
-      !isPopular
+      !company
     ) {
       return NextResponse.json(
         { message: "All trip fields are required." },
@@ -32,6 +32,13 @@ export async function POST(req: Request) {
         if (!["VIP", "Normal"].includes(busType)) {
       return NextResponse.json(
         { message: "Bus type must be VIP or Normal." },
+        { status: 400 }
+      );
+    }
+
+    if (!["Royal Safar", "Hamsafar", "Iran Peyma", "Seir o Safar"].includes(company)) {
+      return NextResponse.json(
+        { message: "Bus type must be Royal Safar or Hamsafar or Iran Peyma or Seir o Safar." },
         { status: 400 }
       );
     }
@@ -70,9 +77,9 @@ export async function POST(req: Request) {
       );
     }
 
-    if (numericPrice < 100 || numericPrice > 2000) {
+    if (numericPrice < 20 || numericPrice > 2000) {
       return NextResponse.json(
-        { message: "Price must be between 100 and 2000 dalers." },
+        { message: "Price must be between 20 and 2000 dalers." },
         { status: 400 }
       );
     }
@@ -92,7 +99,12 @@ export async function POST(req: Request) {
             busType,
             capacity: numericCapacity,
             availableSeats: numericCapacity,
-            isPopular
+            isPopular,
+            hasWifi,
+            hasAirConditioning,
+            hasPowerOutlet,
+            company
+
         })
     return NextResponse.json(
       {
@@ -110,4 +122,55 @@ export async function POST(req: Request) {
       { status: 500 }
     );
     }
+}
+
+
+export async function GET(req: Request) {
+  try {
+        await mongoDB()
+
+    const { searchParams } = new URL(req.url);
+    const from = searchParams.get("from");
+    const to = searchParams.get("to");
+    const date = searchParams.get("date");
+
+    // Build dynamic query filter
+    const query: Record<string, any> = {};
+
+    // Case-insensitive regex search for origin
+    if (from && from.trim() !== "") {
+      query.origin = { $regex: from.trim(), $options: "i" };
+    }
+
+    // Case-insensitive regex search for destination
+    if (to && to.trim() !== "") {
+      query.destination = { $regex: to.trim(), $options: "i" };
+    }
+
+    // Date filtering (checks for matching the whole day: 00:00:00 to 23:59:59)
+    if (date && date.trim() !== "") {
+      const startOfDay = new Date(date);
+      startOfDay.setUTCHours(0, 0, 0, 0);
+
+      const endOfDay = new Date(date);
+      endOfDay.setUTCHours(23, 59, 59, 999);
+
+      query.departureTime = {
+        $gte: startOfDay,
+        $lte: endOfDay,
+      };
+    }
+
+    console.log("Applied Mongoose Filter Query:", query);
+
+    const trips = await Trip.find(query).sort({ departureTime: 1 });
+
+    return NextResponse.json(trips, { status: 200 });
+  } catch (error) {
+    console.error("Error fetching trips:", error);
+    return NextResponse.json(
+      { message: "Failed to fetch trips" },
+      { status: 500 }
+    );
+  }
 }
