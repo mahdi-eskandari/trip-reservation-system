@@ -4,6 +4,7 @@ import { useEffect, useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { TripCard, type Trip } from "@/components/TripCard";
 import { DateStrip } from "@/components/DateStrip"; // Import DateStrip
+import Hero from "@/components/Hero";
 
 function TripsResultsContent() {
   const searchParams = useSearchParams();
@@ -50,10 +51,20 @@ function TripsResultsContent() {
   }, [from, to, date]);
 
   return (
-    <div className="mx-auto max-w-6xl px-6 py-8">
+    
+        <main className="w-full min-h-screen bg-slate-50">
+
+
+
+       {/* Hero */}
+       <Hero />
+    <div className="mx-auto max-w-[1100px] ">
+
+
+       
       {/* Route Header */}
-      <div className="mb-6">
-        <h1 className="text-2xl font-extrabold text-slate-800">
+      <div className="mb-4 mt-8 mx-auto">
+        <h1 className="text-2xl font-extrabold text-slate-800 ">
           <span className="capitalize text-orange-600">{from || "All"}</span>
           {" to "}
           <span className="capitalize text-orange-600">{to || "All"}</span>
@@ -78,13 +89,14 @@ function TripsResultsContent() {
           </p>
         </div>
       ) : (
-        <div className="grid gap-4">
+        <div className="grid gap-4 mb-14">
           {trips.map((trip) => (
             <TripCard key={trip._id} trip={trip} />
           ))}
         </div>
       )}
     </div>
+        </main>
   );
 }
 

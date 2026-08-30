@@ -79,8 +79,14 @@ export const TripCard: React.FC<TripCardProps> = ({ trip }) => {
   const isSoldOut = trip.availableSeats === 0 || trip.status !== "active";
 
   return (
- <div className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-100 bg-white p-4 shadow-sm transition hover:shadow-md sm:p-5 lg:flex-row lg:items-center lg:gap-6 lg:px-6">
-      {/* 1. Company Info */}
+<div
+  className={`relative flex flex-col justify-between gap-4 rounded-2xl bg-white p-8 lg:p-4 shadow-sm transition hover:shadow-md  lg:flex-row lg:items-center ${
+    trip.isPopular
+      ? "border-2 border-orange-200 bg-[#ffdeba4f] before:rounded-br-xl before:rounded-tl-xl  before:absolute before:-top-[1px] before:left-[-1px] before:flex before:items-center before:gap-1.5 before:bg-amber-500 before:px-3 before:py-1 before:text-[12px] before:text-white before:shadow-sm before:content-['★_Recommended']"
+      : "border border-slate-100"
+  }`}
+  // style={{backgroundColor: "#ffdeba4f"}}
+>      {/* 1. Company Info */}
       <div className="flex items-center gap-3 lg:min-w-[160px]">
         <div
           className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border shadow-sm sm:h-11 sm:w-11 ${companyInfo.bgColor}`}

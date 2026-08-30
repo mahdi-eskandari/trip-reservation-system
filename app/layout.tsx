@@ -5,6 +5,7 @@ import "./globals.css";
 import Header from "../components/Header"
 import Hero from "../components/Hero"
 import connectDB from "../lib/mongodb"
+import Footer from "@/components/Footer";
 
 
 
@@ -54,9 +55,10 @@ export default async function RootLayout({
        <div>
         <Header />
         
-        <Hero />
         </div> 
         {children}
+
+        <Footer />
         
         </body>
     </html>
