@@ -1,9 +1,12 @@
 // components/TripCard.tsx
+'use client'
 import React from "react";
 import { Wifi, Snowflake, Zap } from "lucide-react";
 import { BUS_COMPANIES, CompanyInfo } from "../constants/companies";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+
 
 
 
@@ -28,8 +31,8 @@ export interface Trip {
 }
 
 interface TripCardProps {
-  trip: Trip;
-}
+  trip: Trip; // or your specific Trip interface
+  handleConfirm?: any;}
 
 
 // Map company string to constant object
@@ -50,10 +53,11 @@ const getCompanyInfo = (companyName: Trip["company"]): CompanyInfo => {
 
 
 
-export const TripCard: React.FC<TripCardProps> = ({ trip }) => {
+export const TripCard: React.FC<TripCardProps> = ({ trip, handleConfirm }) => {
 
   const companyInfo = getCompanyInfo(trip.company);
   const CompanyIcon = companyInfo.icon;
+    const router = useRouter();
 
   // Format departure time
   const departureDate = new Date(trip.departureTime);
@@ -78,14 +82,22 @@ export const TripCard: React.FC<TripCardProps> = ({ trip }) => {
 
   const isSoldOut = trip.availableSeats === 0 || trip.status !== "active";
 
+
+
+   const handleSelectTrip = () => {
+    // Save tripId in browser session storage
+    sessionStorage.setItem("selectedTripId", trip._id);
+    // Navigate cleanly to the form page without query params
+    router.push("/reserve/form");
+  };
+
   return (
 <div
-  className={`relative flex flex-col justify-between gap-4 rounded-2xl bg-white p-8 lg:p-4 shadow-sm transition hover:shadow-md  lg:flex-row lg:items-center ${
+  className={`relative flex flex-col justify-between gap-4 rounded-2xl p-8 lg:p-4 shadow-sm transition hover:shadow-md  lg:flex-row lg:items-center ${
     trip.isPopular
-      ? "border-2 border-orange-200 bg-[#ffdeba4f] before:rounded-br-xl before:rounded-tl-xl  before:absolute before:-top-[1px] before:left-[-1px] before:flex before:items-center before:gap-1.5 before:bg-amber-500 before:px-3 before:py-1 before:text-[12px] before:text-white before:shadow-sm before:content-['★_Recommended']"
-      : "border border-slate-100"
+      ? "border-2 border-orange-300/50 bg-[#ffdeba4f]  before:rounded-br-xl before:rounded-tl-xl  before:absolute before:-top-[1px] before:left-[-1px] before:flex before:items-center before:gap-1.5 before:bg-amber-500 before:px-3 before:py-1 before:text-[12px] before:text-white before:shadow-sm before:content-['★_Recommended'] "
+      : "border border-slate-100 bg-white"
   }`}
-  // style={{backgroundColor: "#ffdeba4f"}}
 >      {/* 1. Company Info */}
       <div className="flex items-center gap-3 lg:min-w-[160px]">
         <div
@@ -178,14 +190,15 @@ export const TripCard: React.FC<TripCardProps> = ({ trip }) => {
           </span>
         </div>
 
-<Link href={`/trips${trip._id}`}>
+{/* <Link href={`/reserve/form?tripId=${trip._id}`}> */}
         <button
+        onClick={handleSelectTrip}
           disabled={isSoldOut}
           className="rounded-xl bg-orange-500 px-4 py-2 text-xs font-bold text-white shadow-md shadow-orange-500/20 transition hover:bg-orange-600 active:scale-95 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400 disabled:shadow-none sm:text-sm"
         >
           {isSoldOut ? "Sold Out" : "Select Seats"}
         </button>
-</Link>
+{/* </Link> */}
       </div>
     </div>
   );

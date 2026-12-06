@@ -3,7 +3,6 @@ import  User  from "../../model/User"
 import  {Trip}  from "../../model/Trip"
 import { NextResponse } from "next/server"
 import next from "next"
-import { availableMemory } from "process"
 
 
 export async function POST(req: Request) {

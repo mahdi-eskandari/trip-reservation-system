@@ -7,7 +7,7 @@ import Hero from "@/components/Hero";
 import HowItWorksSection from "@/components/HowItWorksSection";
 import FeaturesSection from "@/components/FeaturesSection";
 import FaqSection from "@/components/FaqSection";
-import SeatSelection from "@/components/SeatSelection";
+// import SeatSelection from "@/components/SeatSelection";
 
 // Direct database fetch via Server Component
 async function getTrips(): Promise<Trip[]> {

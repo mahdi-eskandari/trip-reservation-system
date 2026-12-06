@@ -50,6 +50,12 @@ function TripsResultsContent() {
     };
   }, [from, to, date]);
 
+
+
+  const handleConfirm = async(id: string): Promise<void> => {
+
+  }
+
   return (
     
         <main className="w-full min-h-screen bg-slate-50">
@@ -91,7 +97,7 @@ function TripsResultsContent() {
       ) : (
         <div className="grid gap-4 mb-14">
           {trips.map((trip) => (
-            <TripCard key={trip._id} trip={trip} />
+            <TripCard key={trip._id} trip={trip} handleConfirm={handleConfirm}/>
           ))}
         </div>
       )}
